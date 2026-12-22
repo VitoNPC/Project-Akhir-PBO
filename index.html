@@ -3,7 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Taskify adalah dashboard manajemen tugas modern dengan analitik mingguan, pengingat tenggat waktu, filter pintar, backup JSON/CSV, dan penyimpanan lokal."
+    />
+    <meta name="color-scheme" content="dark light" />
     <title>Taskify — Smart Task Management Dashboard</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237895F8'/%3E%3Cstop offset='100%25' stop-color='%2342D6A4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14l4.2 12.2L48.4 30.4l-12.2 4.2L32 46.8l-4.2-12.2L15.6 30.4l12.2-4.2z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <script>
+      (function () {
+        try {
+          var t = window.localStorage.getItem('taskify_theme_v1');
+          if (t === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -14,17 +38,71 @@
   </head>
   <body>
     <!-- Auth Screen (Login / Register) -->
-    <section id="auth-screen" class="auth-screen hidden" aria-label="Halaman Login Taskify">
+    <section id="auth-screen" class="auth-screen hidden" aria-label="Halaman Masuk Taskify">
+      <button
+        type="button"
+        id="auth-theme-btn"
+        class="auth-theme-toggle"
+        data-action="toggle-theme"
+        aria-label="Ganti tema tampilan"
+      ></button>
+
       <div class="auth-card">
         <div class="auth-header">
-          <h1 class="auth-logo">Taskify</h1>
+          <div class="auth-brand-mark" aria-hidden="true">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+              />
+              <path d="M20 3v4" />
+              <path d="M22 5h-4" />
+            </svg>
+          </div>
+          <div class="auth-title-row">
+            <h1 class="auth-logo">Taskify</h1>
+            <span class="badge-pro">PRO</span>
+          </div>
           <p id="auth-subtitle" class="auth-subtitle">
-            Masuk ke akun Anda untuk mengelola tugas
+            Masuk ke akun Anda untuk mengelola tugas secara teratur
           </p>
         </div>
 
+        <!-- Segmented Tab Switcher -->
+        <div class="auth-tabs" role="tablist" aria-label="Pilih mode autentikasi">
+          <button
+            type="button"
+            id="tab-login-btn"
+            class="auth-tab active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="login-form"
+          >
+            Masuk
+          </button>
+          <button
+            type="button"
+            id="tab-register-btn"
+            class="auth-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="register-form"
+          >
+            Daftar
+          </button>
+        </div>
+
         <!-- Form Login -->
-        <form id="login-form" class="auth-form" novalidate>
+        <form id="login-form" class="auth-form" role="tabpanel" novalidate>
           <div class="form-group">
             <label for="login-username">Username</label>
             <input
@@ -32,30 +110,42 @@
               type="text"
               autocomplete="username"
               placeholder="Masukkan username"
+              maxlength="32"
             />
           </div>
           <div class="form-group">
             <label for="login-password">Password</label>
-            <input
-              id="login-password"
-              type="password"
-              autocomplete="current-password"
-              placeholder="Masukkan password"
-            />
+            <div class="password-input-wrap">
+              <input
+                id="login-password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Masukkan password"
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                data-action="toggle-password"
+                data-target="login-password"
+                aria-label="Tampilkan password"
+                aria-pressed="false"
+              ></button>
+            </div>
           </div>
           <p id="login-error" class="auth-error" role="alert"></p>
-          <button type="submit" class="btn-auth-primary">Masuk</button>
+          <button type="submit" class="btn-auth-primary">Masuk ke Dashboard</button>
         </form>
 
         <!-- Form Register -->
-        <form id="register-form" class="auth-form hidden" novalidate>
+        <form id="register-form" class="auth-form hidden" role="tabpanel" novalidate>
           <div class="form-group">
             <label for="reg-name">Nama Lengkap</label>
             <input
               id="reg-name"
               type="text"
               autocomplete="name"
-              placeholder="Masukkan nama lengkap"
+              placeholder="Contoh: Budi Santoso"
+              maxlength="60"
             />
           </div>
           <div class="form-group">
@@ -65,38 +155,66 @@
               type="text"
               autocomplete="username"
               placeholder="Minimal 3 karakter, tanpa spasi"
+              maxlength="32"
             />
           </div>
           <div class="form-group">
             <label for="reg-password">Password</label>
-            <input
-              id="reg-password"
-              type="password"
-              autocomplete="new-password"
-              placeholder="Minimal 6 karakter"
-            />
+            <div class="password-input-wrap">
+              <input
+                id="reg-password"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Minimal 6 karakter"
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                data-action="toggle-password"
+                data-target="reg-password"
+                aria-label="Tampilkan password"
+                aria-pressed="false"
+              ></button>
+            </div>
           </div>
           <div class="form-group">
             <label for="reg-confirm-password">Konfirmasi Password</label>
-            <input
-              id="reg-confirm-password"
-              type="password"
-              autocomplete="new-password"
-              placeholder="Ulangi password"
-            />
+            <div class="password-input-wrap">
+              <input
+                id="reg-confirm-password"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Ulangi password"
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                data-action="toggle-password"
+                data-target="reg-confirm-password"
+                aria-label="Tampilkan konfirmasi password"
+                aria-pressed="false"
+              ></button>
+            </div>
           </div>
           <p id="register-error" class="auth-error" role="alert"></p>
-          <button type="submit" class="btn-auth-primary">Daftar</button>
+          <button type="submit" class="btn-auth-primary">Buat Akun</button>
         </form>
 
         <p id="auth-switch-login" class="auth-switch">
           Belum punya akun?
-          <button type="button" id="show-register-btn" class="btn-link">Daftar</button>
+          <button type="button" id="show-register-btn" class="btn-link">Daftar sekarang</button>
         </p>
         <p id="auth-switch-register" class="auth-switch hidden">
           Sudah punya akun?
-          <button type="button" id="show-login-btn" class="btn-link">Masuk</button>
+          <button type="button" id="show-login-btn" class="btn-link">Masuk di sini</button>
         </p>
+
+        <div class="auth-local-note">
+          <span class="auth-local-dot" aria-hidden="true"></span>
+          <span>
+            Mode lokal: akun &amp; tugas tersimpan aman di <strong>LocalStorage</strong> browser ini (tanpa server).
+          </span>
+        </div>
       </div>
     </section>
 
@@ -104,19 +222,16 @@
       <!-- Mobile/Tablet Sidebar Backdrop -->
       <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
-      <!-- Left Light-Blue Sidebar -->
+      <!-- Left Sidebar -->
       <aside id="sidebar" class="sidebar" aria-label="Navigasi Sidebar Taskify"></aside>
 
       <!-- Main Dashboard Content -->
       <main class="main-content">
         <div class="dashboard-container">
-          <!-- User Bar -->
-          <div id="user-bar" class="user-bar" aria-label="Informasi Akun"></div>
-
-          <!-- Header Dashboard -->
+          <!-- Header Dashboard (includes integrated account chip & alerts) -->
           <header id="dashboard-header" class="card header-card"></header>
 
-          <!-- Dashboard Analytics & Weekly Chart -->
+          <!-- Dashboard Analytics, Weekly Chart & Category Breakdown -->
           <section
             id="analytics-section"
             class="analytics-section"
@@ -147,7 +262,7 @@
     <div id="modal-root"></div>
 
     <!-- Toast Notifications Container -->
-    <div id="toast-root" class="toast-container" aria-live="polite"></div>
+    <div id="toast-root" class="toast-container" aria-live="polite" aria-atomic="false"></div>
 
     <!-- Scripts loaded in order (classic defer for file:// compatibility without CORS errors) -->
     <script defer src="js/icons.js"></script>
